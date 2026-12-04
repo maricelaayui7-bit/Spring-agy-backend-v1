@@ -134,6 +134,18 @@ class SecurityIntegrationTest {
         mockMvc.perform(get("/api/customers/1").cookie(userCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
+
+        mockMvc.perform(get("/api/customers/page?page=0&size=5").cookie(userCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(5)))
+                .andExpect(jsonPath("$.totalElements").value(10))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.size").value(5))
+                .andExpect(jsonPath("$.number").value(0));
+
+        mockMvc.perform(get("/api/customers/page?search=john&page=0&size=5").cookie(userCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].name").value("John"));
     }
 
     @Test

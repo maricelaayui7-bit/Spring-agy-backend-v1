@@ -10,7 +10,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -74,5 +79,38 @@ class CustomerServiceImplTest {
         Optional<CustomerDto> result = customerService.findByEmail("none@example.com");
 
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testFindAllPaged() {
+        Customer customer = new Customer(1L, "John", "Doe", "john@example.com", "123456");
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Customer> page = new PageImpl<>(List.of(customer), pageable, 1);
+
+        when(customerRepository.findAll(pageable)).thenReturn(page);
+
+        Page<CustomerDto> result = customerService.findAll(pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+        assertEquals("John", result.getContent().get(0).name());
+        verify(customerRepository).findAll(pageable);
+    }
+
+    @Test
+    void testFindAllPagedWithSearch() {
+        Customer customer = new Customer(1L, "John", "Doe", "john@example.com", "123456");
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Customer> page = new PageImpl<>(List.of(customer), pageable, 1);
+
+        when(customerRepository.search("john", pageable)).thenReturn(page);
+
+        Page<CustomerDto> result = customerService.findAll("john", pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getTotalElements());
+        assertEquals("John", result.getContent().get(0).name());
+        verify(customerRepository).search("john", pageable);
     }
 }

@@ -9,6 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -58,6 +62,24 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$[0].lastname").value("Doe"))
                 .andExpect(jsonPath("$[0].email").value("john.doe@example.com"))
                 .andExpect(jsonPath("$[0].phone").value("123456789"));
+    }
+
+    @Test
+    void testFindAllPaged() throws Exception {
+        CustomerDto customer = new CustomerDto(1L, "John", "Doe", "john.doe@example.com", "123456789");
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<CustomerDto> page = new PageImpl<>(List.of(customer), pageable, 1);
+        when(customerService.findAll(any(Pageable.class))).thenReturn(page);
+
+        mockMvc.perform(get("/api/customers/page?page=0&size=10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("John"))
+                .andExpect(jsonPath("$.content[0].lastname").value("Doe"))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(10));
     }
 
     @Test

@@ -5,6 +5,8 @@ import com.andres.course.agy.springboot.springapi.app.exceptions.EmailAlreadyExi
 import com.andres.course.agy.springboot.springapi.app.mappers.CustomerMapper;
 import com.andres.course.agy.springboot.springapi.app.models.Customer;
 import com.andres.course.agy.springboot.springapi.app.repositories.CustomerRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +31,23 @@ public class CustomerServiceImpl implements CustomerService {
                 .stream()
                 .map(customerMapper::entityToDto)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CustomerDto> findAll(Pageable pageable) {
+        return customerRepository.findAll(pageable)
+                .map(customerMapper::entityToDto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CustomerDto> findAll(String search, Pageable pageable) {
+        if (search != null && !search.isBlank()) {
+            return customerRepository.search(search.trim(), pageable)
+                    .map(customerMapper::entityToDto);
+        }
+        return findAll(pageable);
     }
 
     @Override

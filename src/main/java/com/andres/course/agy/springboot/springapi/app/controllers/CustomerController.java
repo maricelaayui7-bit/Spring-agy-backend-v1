@@ -5,6 +5,10 @@ import com.andres.course.agy.springboot.springapi.app.exceptions.CustomerNotFoun
 import com.andres.course.agy.springboot.springapi.app.exceptions.EmailNotFoundException;
 import com.andres.course.agy.springboot.springapi.app.services.CustomerService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,6 +37,18 @@ public class CustomerController {
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public ResponseEntity<List<CustomerDto>> findAll() {
         return ResponseEntity.ok(customerService.findAll());
+    }
+
+    @GetMapping("/page")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public ResponseEntity<Page<CustomerDto>> findAllPaged(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String search,
+            @PageableDefault(page = 0, size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        if (search != null && !search.isBlank()) {
+            return ResponseEntity.ok(customerService.findAll(search, pageable));
+        }
+        return ResponseEntity.ok(customerService.findAll(pageable));
     }
 
     @GetMapping("/{id}")

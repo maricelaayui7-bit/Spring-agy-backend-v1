@@ -70,7 +70,8 @@ Spring Boot REST API for Customer and User management with Spring Security and J
 ### Customers (`/api/customers`)
 | Method | Endpoint | Description | Status Codes | Auth / Roles |
 |---|---|---|---|---|
-| `GET` | `/api/customers` | List all customers | 200, 401, 403 | `ROLE_USER`, `ROLE_ADMIN` |
+| `GET` | `/api/customers` | List all customers (unpaged) | 200, 401, 403 | `ROLE_USER`, `ROLE_ADMIN` |
+| `GET` | `/api/customers/page` | List customers with pagination (`page`, `size`, `sort`) | 200, 401, 403 | `ROLE_USER`, `ROLE_ADMIN` |
 | `GET` | `/api/customers/{id}` | Get customer by ID | 200, 401, 403, 404 | `ROLE_USER`, `ROLE_ADMIN` |
 | `GET` | `/api/customers/email/{email}` | Get customer by Email | 200, 400, 401, 403 | `ROLE_USER`, `ROLE_ADMIN` |
 | `POST` | `/api/customers` | Create customer (`@Valid`) | 201, 400, 401, 403 | `ROLE_ADMIN` |
