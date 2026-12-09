@@ -7,8 +7,8 @@ Spring Boot REST API for Customer and User management with Spring Security and J
 - **Java**: 25
 - **Spring Boot**: 4.1.0 (WebMvc, Security, Data JPA, Validation, Actuator, DevTools)
 - **Security & JWT**: Spring Security 7.1.0 + JJWT 0.12.6 with HttpOnly Cookies (`SameSite=Lax`) & BCrypt
-- **Database**: H2 In-Memory (`jdbc:h2:mem:testdb`, Console: `/h2-console`)
-- **Initial Data**: `src/main/resources/import.sql` with 10 sample customers and initial users (`admin@example.com` / `admin123`, `user@example.com` / `user123`)
+- **Database**: PostgreSQL on Supabase (configured via `.env` -> `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)
+- **Initial Data**: `src/main/resources/data.sql` with 10 sample customers and initial users (`admin@example.com` / `admin123`, `user@example.com` / `user123`)
 - **Build Tool**: Maven Wrapper (`./mvnw` / `.\mvnw.cmd`)
 
 ## Base Package
