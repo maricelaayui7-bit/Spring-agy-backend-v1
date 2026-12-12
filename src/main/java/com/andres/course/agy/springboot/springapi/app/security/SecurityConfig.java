@@ -78,6 +78,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/customers/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/customers/**").hasRole("ADMIN")
 
+                        // Facturas: Consulta permitida para USER y ADMIN
+                        .requestMatchers(HttpMethod.GET, "/api/invoices/**").hasAnyRole("USER", "ADMIN")
+
+                        // Facturas: Administración exclusiva para ADMIN
+                        .requestMatchers(HttpMethod.POST, "/api/invoices/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/invoices/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/invoices/**").hasRole("ADMIN")
+
                         // Usuarios: Administración y gestión exclusiva para ADMIN
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
 
