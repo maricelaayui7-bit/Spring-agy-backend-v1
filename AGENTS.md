@@ -6,10 +6,12 @@ Spring Boot REST API for Customer, Invoice (Billing), and User management with S
 ## Tech Stack & Versions
 - **Java**: 25
 - **Spring Boot**: 4.1.0 (WebMvc, Security, Data JPA, Validation, Actuator, DevTools)
-- **Security & JWT**: Spring Security 7.1.0 + JJWT 0.12.6 with HttpOnly Cookies (`SameSite=Lax`) & BCrypt
-- **Database**: PostgreSQL on Supabase (configured via `.env` -> `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)
+- **Security & JWT**: Spring Security 7.1.0 + JJWT 0.12.6 with HttpOnly Cookies (`JWT_COOKIE_SECURE`, `JWT_COOKIE_SAME_SITE`, default `Lax`), `Bearer` header fallback, configurable CORS (`CORS_ALLOWED_ORIGINS`), & BCrypt
+- **Database**: PostgreSQL on Supabase (configured via `.env` / `.env.example` -> `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, Hikari max pool size 5)
+- **Container & Deployment**: Multi-stage `Dockerfile` (`eclipse-temurin:25-jdk` -> `eclipse-temurin:25-jre`, non-root user `spring`, configurable `PORT` defaulting to `8080`) and `.dockerignore`
 - **Initial Data**: `src/main/resources/data.sql` with 10 sample customers and initial users (`admin@example.com` / `admin123`, `user@example.com` / `user123`)
 - **Build Tool**: Maven Wrapper (`./mvnw` / `.\mvnw.cmd`)
+- **Remote Repository**: `Spring-agy-backend-v1` (`main` branch)
 
 ## Base Package
 `com.andres.course.agy.springboot.springapi.app`
@@ -42,11 +44,11 @@ Spring Boot REST API for Customer, Invoice (Billing), and User management with S
   - `UserService` interface & `UserServiceImpl` (user CRUD, BCrypt password encoding, email uniqueness).
 - `security`:
   - `JwtService`: token generation, signature validation (HMAC-SHA256), claims and username extraction.
-  - `JwtCookieUtil`: creation of `HttpOnly` and `SameSite=Lax` cookies, token extraction from cookies/headers, cleanup on logout.
+  - `JwtCookieUtil`: creation of `HttpOnly` cookies with configurable `jwt.cookie-name`, `jwt.cookie-secure`, `jwt.cookie-same-site` (`Lax` default), and `jwt.expiration`, token extraction from cookies or `Authorization: Bearer` header, cleanup on logout.
   - `UserDetailsServiceImpl`: loads user by email into Spring Security `UserDetails`.
-  - `JwtAuthenticationFilter`: `OncePerRequestFilter` extracting JWT from HttpOnly cookie and populating `SecurityContextHolder`.
+  - `JwtAuthenticationFilter`: `OncePerRequestFilter` extracting JWT from HttpOnly cookie (or `Bearer` header) and populating `SecurityContextHolder`.
   - `CustomAuthenticationEntryPoint` & `CustomAccessDeniedHandler`: standard JSON error responses (`ErrorResponse`) for 401 and 403.
-  - `SecurityConfig`: stateless security filter chain, routes permissions (`/api/auth/**`, `/actuator/**`, `/api/customers/**`, `/api/invoices/**`, `/api/users/**`), BCrypt password encoder, authentication manager.
+  - `SecurityConfig`: stateless security filter chain, CORS (`cors.allowed-origins` with credentials), routes permissions (`/api/auth/**`, `/actuator/**`, `/api/customers/**`, `/api/invoices/**`, `/api/users/**`), BCrypt password encoder, authentication manager.
 - `controllers`:
   - `CustomerController`: (`@RestController` exposing `/api/customers`, protected).
   - `InvoiceController`: (`@RestController` exposing `/api/invoices`, protected).
