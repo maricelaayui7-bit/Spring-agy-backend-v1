@@ -17,6 +17,9 @@ public class JwtCookieUtil {
     @Value("${jwt.cookie-secure:false}")
     private boolean cookieSecure;
 
+    @Value("${jwt.cookie-same-site:Lax}")
+    private String cookieSameSite;
+
     @Value("${jwt.expiration:86400000}")
     private long expiration;
 
@@ -26,7 +29,7 @@ public class JwtCookieUtil {
                 .secure(cookieSecure)
                 .path("/")
                 .maxAge(Duration.ofMillis(expiration))
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
     }
 
@@ -36,7 +39,7 @@ public class JwtCookieUtil {
                 .secure(cookieSecure)
                 .path("/")
                 .maxAge(0)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
     }
 
